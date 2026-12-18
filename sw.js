@@ -1,4 +1,4 @@
-const CACHE_NAME = 'autopark-offline-v2';
+const CACHE_NAME = 'autopark-offline-v3';
 const ASSETS = [
   './',
   './index.html',
