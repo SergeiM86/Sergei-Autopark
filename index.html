@@ -71,6 +71,18 @@
     </style>
 </head>
 <body>
+    <div id="pin-screen" class="fixed inset-0" style="z-index: 100; background: #0f172a;">
+        <div style="max-width: 340px; text-align: center;">
+            <h2 style="margin: 0 0 6px; font-size: 18px;" id="pin-title">Вход в автопарк</h2>
+            <p style="font-size: 12px; color: #475569; margin: 0 0 14px;" id="pin-desc">Введите 4-значный ПИН-код</p>
+            <input type="password" id="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" style="text-align: center; font-size: 24px; letter-spacing: 8px; font-weight: bold;">
+            <div id="pin-setup-extra" class="hidden">
+                <input type="text" id="pin-secret" placeholder="Секретное слово (на случай сброса ПИН)">
+            </div>
+            <button onclick="submitPin()" class="w-full bg-blue-600" style="padding: 11px; margin-top: 4px;" id="pin-btn">Войти</button>
+            <button onclick="resetPinPrompt()" id="pin-forgot" style="background: none; color: #475569; font-size: 11px; margin-top: 8px; text-decoration: underline;">Забыли ПИН-код?</button>
+        </div>
+    </div>
     <header>
         <div class="max-w-lg">
             <div>
@@ -134,6 +146,11 @@
                 <div id="rep-list" style="border:1px solid #e2e8f0; border-radius:8px; max-height:200px; overflow-y:auto; font-size:12px;"></div>
             </div>
             <div class="bg-white">
+            <div class="bg-white">
+                <h2 style="margin:0 0 6px; font-size:16px;">Настройки арендодателя и защита</h2>
+                <p style="font-size:12px; color:#475569; margin:0 0 10px;">Паспортные данные для договора и ПИН-код хранятся только в памяти этого телефона.</p>
+                <button onclick="openLessorModal()" class="w-full bg-blue-600">⚙️ Мои реквизиты и ПИН-код</button>
+            </div>
                 <h2 style="margin:0 0 6px; font-size:16px;">Резервная копия данных</h2>
                 <p style="font-size:12px; color:#64748b; margin:0 0 10px;">Сохраняйте копию файла в Telegram или на диск раз в неделю, чтобы не потерять расчеты.</p>
                 <div class="grid-cols-2">
@@ -345,16 +362,136 @@
         </div>
         <div id="print-body" class="contract-paper"></div>
     </div>
+    <div id="modal-lessor" class="fixed inset-0 hidden">
+        <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #94a3b8; padding-bottom:8px; margin-bottom:10px;">
+                <h3 style="margin:0; font-size:16px;">Реквизиты арендодателя</h3>
+                <button onclick="closeModal('modal-lessor')" style="background:none; font-size:22px; color:#475569; padding:0;">&times;</button>
+            </div>
+            <form onsubmit="saveLessor(event)">
+                <input required id="ls-city" placeholder="Город (например: г. Кемерово)">
+                <input required id="ls-fullname" placeholder="ФИО полностью (Мешков Сергей Владимирович)">
+                <input required id="ls-birth" oninput="maskDate(this)" maxlength="10" inputmode="numeric" placeholder="Дата рождения (17.12.1986)">
+                <input required id="ls-passport" placeholder="Паспорт (серия, номер, кем и когда выдан)">
+                <input required id="ls-address" placeholder="Адрес регистрации (для преамбулы договора)">
+                <input id="ls-address-short" placeholder="Адрес для блока подписей (если отличается)">
+                <div style="border-top:1px solid #94a3b8; margin: 10px 0; padding-top: 8px;">
+                    <label style="font-size:12px; color:#475569; display:block; margin-bottom:4px;">Сменить ПИН-код (4 цифры, оставьте пустым если не меняете)</label>
+                    <input type="password" id="ls-new-pin" maxlength="4" inputmode="numeric" placeholder="Новый ПИН-код">
+                </div>
+                <button type="submit" class="w-full bg-emerald-600">Сохранить настройки</button>
+            </form>
+        </div>
+    </div>
     <script>
-         const LESSOR = {
+        let LESSOR = JSON.parse(localStorage.getItem('autopark_lessor')) || {
             city: 'г. Кемерово',
-            full_name: 'Мешков Сергей Владимирович',
-            birth_date: '17.12.1986 г.р.',
-            passport: 'паспорт 3206 247351, выдан отделом внутренних дел Кемеровского района Кемеровской области, 11.01.2007г.',
-            address_preamble: 'Кемеровский р-н, с. Ягуново, ул. Луговая, 10, 1',
-            address_short: 'Кемеровский район, с Ягуново<br>ул. Луговая, 10/1',
-            short_name: 'С.В. Мешков'
+            full_name: '',
+            birth_date: '',
+            passport: '',
+            address_preamble: '',
+            address_short: '',
+            short_name: ''
         };
+
+        function initPin() {
+            const savedPin = localStorage.getItem('autopark_pin');
+            if (!savedPin) {
+                document.getElementById('pin-title').textContent = 'Установка ПИН-кода';
+                document.getElementById('pin-desc').textContent = 'Придумайте 4 цифры для защиты входа в программу';
+                document.getElementById('pin-btn').textContent = 'Сохранить и войти';
+                document.getElementById('pin-setup-extra').classList.remove('hidden');
+                document.getElementById('pin-forgot').classList.add('hidden');
+            }
+        }
+
+        function submitPin() {
+            const val = document.getElementById('pin-input').value.trim();
+            const savedPin = localStorage.getItem('autopark_pin');
+            if (!savedPin) {
+                if (val.length !== 4 || !/^\d{4}$/.test(val)) {
+                    alert('Введите ровно 4 цифры');
+                    return;
+                }
+                const secret = document.getElementById('pin-secret').value.trim();
+                localStorage.setItem('autopark_pin', val);
+                if (secret) localStorage.setItem('autopark_secret', secret.toLowerCase());
+                document.getElementById('pin-screen').classList.add('hidden');
+                if (!LESSOR.full_name) {
+                    alert('Заполните ваши реквизиты арендодателя для формирования договоров.');
+                    openLessorModal();
+                }
+            } else {
+                if (val === savedPin) {
+                    document.getElementById('pin-screen').classList.add('hidden');
+                } else {
+                    alert('Неверный ПИН-код');
+                    document.getElementById('pin-input').value = '';
+                }
+            }
+        }
+
+        function resetPinPrompt() {
+            const savedSecret = localStorage.getItem('autopark_secret');
+            if (!savedSecret) {
+                alert('Секретное слово не было задано. Для сброса ПИН-кода очистите данные сайта в настройках браузера (предварительно сохранив копию базы).');
+                return;
+            }
+            const ans = prompt('Введите ваше секретное слово для сброса ПИН-кода:');
+            if (ans && ans.trim().toLowerCase() === savedSecret) {
+                localStorage.removeItem('autopark_pin');
+                alert('ПИН-код сброшен. Придумайте новый.');
+                location.reload();
+            } else if (ans !== null) {
+                alert('Неверное секретное слово.');
+            }
+        }
+
+        function openLessorModal() {
+            document.getElementById('ls-city').value = LESSOR.city || 'г. Кемерово';
+            document.getElementById('ls-fullname').value = LESSOR.full_name || '';
+            document.getElementById('ls-birth').value = (LESSOR.birth_date || '').replace(' г.р.', '');
+            document.getElementById('ls-passport').value = LESSOR.passport || '';
+            document.getElementById('ls-address').value = LESSOR.address_preamble || '';
+            document.getElementById('ls-address-short').value = (LESSOR.address_short || '').replace(/<br>/g, ', ');
+            document.getElementById('ls-new-pin').value = '';
+            openModal('modal-lessor');
+        }
+
+        function saveLessor(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('ls-fullname').value.trim();
+            const birthRaw = document.getElementById('ls-birth').value.trim();
+            const addrMain = document.getElementById('ls-address').value.trim();
+            const addrShort = document.getElementById('ls-address-short').value.trim() || addrMain;
+            const p = fullName.split(/\s+/);
+            const shortName = p.length >= 3 ? `${p[1][0].toUpperCase()}.${p[2][0].toUpperCase()}. ${p[0]}` : fullName;
+
+            LESSOR = {
+                city: document.getElementById('ls-city').value.trim() || 'г. Кемерово',
+                full_name: fullName,
+                birth_date: birthRaw ? (birthRaw.includes('г.р.') ? birthRaw : birthRaw + ' г.р.') : '',
+                passport: document.getElementById('ls-passport').value.trim(),
+                address_preamble: addrMain,
+                address_short: addrShort,
+                short_name: shortName
+            };
+            localStorage.setItem('autopark_lessor', JSON.stringify(LESSOR));
+
+            const newPin = document.getElementById('ls-new-pin').value.trim();
+            if (newPin) {
+                if (/^\d{4}$/.test(newPin)) {
+                    localStorage.setItem('autopark_pin', newPin);
+                } else {
+                    alert('Новый ПИН-код должен состоять из 4 цифр.');
+                    return;
+                }
+            }
+            closeModal('modal-lessor');
+            alert('Реквизиты сохранены в память телефона!');
+        }
+
+        initPin();
 
         let db = JSON.parse(localStorage.getItem('autopark_db')) || { cars: [], drivers: [], contracts: [] };
         let currentFilter = 'all';
