@@ -1,6 +1,6 @@
 {
   "name": "Серегин автопарк",
-  "short_name": "Автопарк",
+  "short_name": "Серегин автопарк",
   "start_url": "index.html",
   "display": "standalone",
   "background_color": "#cbd5e1",
