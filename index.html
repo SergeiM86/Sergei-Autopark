@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Автопарк: Серегин автопарк</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <meta name="theme-color" content="#1e293b">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #cbd5e1; color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding-bottom: 85px; }
+        .hidden { display: none !important; }
+        .tab-active { color: #0f172a !important; border-top: 3px solid #1e3a5f; font-weight: 700; }
+        header { background: #1e293b; color: #f8fafc; padding: 14px 16px; position: sticky; top: 0; z-index: 20; border-bottom: 2px solid #0f172a; }
+        header .max-w-lg { display: flex; justify-content: space-between; align-items: center; max-width: 512px; margin: 0 auto; }
+        header h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+        header p { margin: 2px 0 0; font-size: 12px; color: #94a3b8; }
+        header button.bg-white { background: #334155 !important; color: #f8fafc !important; border: 1px solid #475569; }
+        main { max-width: 512px; margin: 0 auto; padding: 12px; }
+        button, label.cursor-pointer { cursor: pointer; border: none; border-radius: 8px; font-weight: 600; font-size: 13px; padding: 9px 12px; transition: opacity 0.15s; }
+        button:active { opacity: 0.85; }
+        .bg-white { background: #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 10px; border: 1px solid #94a3b8; color: #0f172a; }
+        .bg-blue-600 { background: #1e3a5f; color: #f8fafc; }
+        .bg-blue-50 { background: #334155; color: #f8fafc; border: 1px solid #1e293b; }
+        .bg-emerald-600 { background: #115e59; color: #f0fdfa; }
+        .bg-slate-800 { background: #0f172a; color: #f8fafc; }
+        .bg-slate-100 { background: #cbd5e1; color: #1e293b; border: 1px solid #94a3b8; }
+        .bg-rose-100 { background: #fee2e2; color: #881337; border: 1px solid #fda4af; }
+        .text-rose-600 { color: #9f1239; }
+        .text-emerald-600 { color: #0f766e; }
+        .w-full { width: 100%; }
+        .grid-cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .grid-cols-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+        input, select { width: 100%; padding: 9px; border: 1px solid #64748b; border-radius: 8px; font-size: 14px; margin-bottom: 8px; background: #cbd5e1 !important; color: #0f172a !important; font-weight: 500; }
+        input::placeholder { color: #475569; }
+        input:focus, select:focus { outline: none; border-color: #1e3a5f; background: #b8c4d4 !important; }
+        input:-webkit-autofill, input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 100px #cbd5e1 inset !important; -webkit-text-fill-color: #0f172a !important; }
+        nav { position: fixed; bottom: 0; left: 0; right: 0; background: #e2e8f0; border-top: 1px solid #94a3b8; display: flex; z-index: 20; }
+        nav button { flex: 1; background: transparent; border-radius: 0; padding: 12px 4px; color: #475569; }
+        .fixed.inset-0 { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); z-index: 30; display: flex; align-items: center; justify-content: center; padding: 12px; }
+        .fixed.inset-0 > div { background: #e2e8f0; width: 100%; max-width: 480px; border-radius: 16px; padding: 16px; max-height: 90vh; overflow-y: auto; border: 1px solid #94a3b8; color: #0f172a; }
+        #modal-print { position: fixed; inset: 0; background: #fff; z-index: 50; overflow-y: auto; padding: 16px; }
+        .print-toolbar { position: sticky; top: 0; background: #1e293b; color: #fff; padding: 10px 12px; border-radius: 10px; display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 16px; z-index: 55; }
+        .contract-paper { font-family: "Times New Roman", serif; line-height: 1.38; font-size: 14px; color: #000; max-width: 720px; margin: 0 auto; background: #fff; }
+        .contract-paper h2 { text-align: center; font-size: 16px; margin-bottom: 10px; }
+        .contract-paper h3 { font-size: 14.5px; margin: 12px 0 4px; padding-left: 16px; }
+        .contract-paper p { margin: 5px 0; text-align: justify; text-indent: 24px; }
+        .contract-paper ul { margin: 4px 0 8px 36px; padding: 0; }
+        .contract-paper .top { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px; }
+        .contract-paper .signs { width: 100%; margin-top: 20px; border-collapse: collapse; }
+        .contract-paper .signs td { width: 50%; vertical-align: top; padding-right: 12px; }
+        @media print {
+            body > *:not(#modal-print) { display: none !important; }
+            #modal-print { position: static; padding: 0; overflow: visible; }
+            .print-toolbar { display: none !important; }
+            @page { margin: 15mm 15mm 15mm 20mm; }
+        }
+        #details-content div[style*="background"],
+        #rep-list div[style*="background"],
+        #contract-car-info,
+        #payment-info {
+            background: #cbd5e1 !important;
+            border-color: #94a3b8 !important;
+            color: #0f172a !important;
+        }
+        #details-content .grid-cols-3 {
+            background: #b8c4d4 !important;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="max-w-lg">
+            <div>
+                <h1>Серегин автопарк</h1>
+                <p id="header-stats">Загрузка...</p>
+            </div>
+            <button onclick="openCarModal()" class="bg-white" style="color:#2563eb; padding: 8px 14px; margin:0;">+ Авто</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="view-fleet">
+            <div class="bg-white" style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:12px; color:#64748b;">Ежемесячный план по парку:</span>
+                <span style="font-size:18px; font-weight:bold;" class="text-emerald-600" id="stat-monthly-plan">0 ₽</span>
+            </div>
+            <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:8px;">
+                <button onclick="setFilter('all')" id="flt-all" class="bg-blue-600">Все</button>
+                <button onclick="setFilter('buyout')" id="flt-buyout" class="bg-white" style="margin:0;">Под выкуп</button>
+                <button onclick="setFilter('rent')" id="flt-rent" class="bg-white" style="margin:0;">В аренде</button>
+                <button onclick="setFilter('free')" id="flt-free" class="bg-white" style="margin:0;">Свободные</button>
+            </div>
+            <div id="cars-list"></div>
+        </section>
+
+        <section id="view-drivers" class="hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h2 style="margin:0; font-size:16px;">База водителей</h2>
+                <button onclick="openDriverModal()" class="bg-blue-600">+ Водитель</button>
+            </div>
+            <div id="drivers-list"></div>
+        </section>
+
+        <section id="view-archive" class="hidden">
+            <div class="bg-white grid-cols-2">
+                <div>
+                    <span style="font-size:12px; color:#64748b; display:block;">Общий остаток к выплате</span>
+                    <span style="font-size:18px; font-weight:bold;" id="stat-total-debt">0 ₽</span>
+                </div>
+                <div>
+                    <span style="font-size:12px; color:#64748b; display:block;">Всего получено (за всё время)</span>
+                    <span style="font-size:18px; font-weight:bold;" class="text-emerald-600" id="stat-total-received">0 ₽</span>
+                </div>
+            </div>
+            <div class="bg-white">
+                <h2 style="margin:0 0 10px; font-size:16px;">Поступления за период</h2>
+                <div class="grid-cols-2" style="font-size:12px;">
+                    <div>
+                        <label style="color:#64748b; display:block; margin-bottom:4px;">С даты</label>
+                        <input type="date" id="rep-from" onchange="renderPeriodReport()">
+                    </div>
+                    <div>
+                        <label style="color:#64748b; display:block; margin-bottom:4px;">По дату</label>
+                        <input type="date" id="rep-to" onchange="renderPeriodReport()">
+                    </div>
+                </div>
+                <div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:10px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-size:12px; color:#065f46; font-weight:600;">Получено за период:</span>
+                    <span style="font-size:17px; font-weight:bold; color:#047857;" id="rep-sum">0 ₽</span>
+                </div>
+                <div id="rep-list" style="border:1px solid #e2e8f0; border-radius:8px; max-height:200px; overflow-y:auto; font-size:12px;"></div>
+            </div>
+            <div class="bg-white">
+                <h2 style="margin:0 0 6px; font-size:16px;">Резервная копия данных</h2>
+                <p style="font-size:12px; color:#64748b; margin:0 0 10px;">Сохраняйте копию файла в Telegram или на диск раз в неделю, чтобы не потерять расчеты.</p>
+                <div class="grid-cols-2">
+                    <button onclick="exportData()" class="bg-slate-800">Скачать копию</button>
+                    <label class="bg-slate-100 cursor-pointer" style="text-align:center; display:block;">
+                        Загрузить копию
+                        <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+            <div>
+                <h2 style="margin:12px 0 8px; font-size:16px;">Завершенные и расторгнутые договоры</h2>
+                <div id="archive-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <nav>
+        <button onclick="switchTab('fleet')" id="nav-fleet" class="tab-active">🚗 Автомобили</button>
+        <button onclick="switchTab('drivers')" id="nav-drivers">👤 Водители</button>
+        <button onclick="switchTab('archive')" id="nav-archive">📁 Архив / База</button>
+    </nav>
+    <div id="modal-car" class="fixed inset-0 hidden">
+        <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #94a3b8; padding-bottom:8px; margin-bottom:10px;">
+                <h3 style="margin:0; font-size:16px;" id="modal-car-title">Новый автомобиль</h3>
+                <button onclick="closeModal('modal-car')" style="background:none; font-size:22px; color:#475569; padding:0;">&times;</button>
+            </div>
+            <form id="form-car" onsubmit="saveCar(event)">
+                <input type="hidden" name="id">
+                <div class="grid-cols-2">
+                    <input required name="brand" list="list-brands" placeholder="Марка и модель *">
+                    <input required name="plate" placeholder="Госномер *" style="text-transform:uppercase;">
+                </div>
+                <div class="grid-cols-2">
+                    <input name="body_type" list="list-bodies" placeholder="Тип кузова">
+                    <input name="color" list="list-colors" placeholder="Цвет">
+                </div>
+                <div class="grid-cols-2">
+                    <input name="year" type="number" list="list-years" placeholder="Год выпуска">
+                    <input required name="price" type="number" placeholder="Стоимость авто (₽) *">
+                </div>
+                <input name="vin" placeholder="VIN номер" style="text-transform:uppercase;">
+                <div class="grid-cols-2">
+                    <input name="pts" placeholder="Серия и номер ПТС" style="text-transform:uppercase;">
+                    <input name="chassis" placeholder="Номер шасси (рамы)" style="text-transform:uppercase;">
+                </div>
+                <button type="submit" class="w-full bg-blue-600">Сохранить автомобиль</button>
+
+                <datalist id="list-brands">
+                    <option value="LADA Granta">
+                    <option value="LADA Vesta">
+                    <option value="LADA Largus">
+                    <option value="LADA Kalina">
+                    <option value="Kia Rio">
+                    <option value="Hyundai Solaris">
+                    <option value="Volkswagen Polo">
+                    <option value="Skoda Rapid">
+                    <option value="Renault Logan">
+                    <option value="Chevrolet Cobalt">
+                    <option value="ГАЗель Next">
+                    <option value="ГАЗель Бизнес">
+                </datalist>
+                <datalist id="list-bodies">
+                    <option value="Седан">
+                    <option value="Универсал">
+                    <option value="Хэтчбек">
+                    <option value="Лифтбек">
+                    <option value="Фургон">
+                    <option value="Грузовой бортовой">
+                    <option value="Минивэн">
+                </datalist>
+                <datalist id="list-colors">
+                    <option value="Белый">
+                    <option value="Серый">
+                    <option value="Черный">
+                    <option value="Серебристый">
+                    <option value="Синий">
+                    <option value="Красный">
+                    <option value="Бежевый">
+                    <option value="Темно-серый металлик">
+                </datalist>
+                <datalist id="list-years">
+                    <option value="2026"><option value="2025"><option value="2024">
+                    <option value="2023"><option value="2022"><option value="2021">
+                    <option value="2020"><option value="2019"><option value="2018">
+                    <option value="2017"><option value="2016"><option value="2015">
+                    <option value="2014"><option value="2013"><option value="2012">
+                    <option value="2011"><option value="2010">
+                </datalist>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-driver" class="fixed inset-0 hidden">
+        <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">
+                <h3 style="margin:0; font-size:16px;" id="modal-driver-title">Новый водитель</h3>
+                <button onclick="closeModal('modal-driver')" style="background:none; font-size:22px; color:#94a3b8; padding:0;">&times;</button>
+            </div>
+            <form id="form-driver" onsubmit="saveDriver(event)">
+                <input type="hidden" name="id">
+                <input required name="full_name" placeholder="ФИО полностью *">
+                <div class="grid-cols-2">
+                    <input required name="birth_date" oninput="maskDate(this)" maxlength="10" inputmode="numeric" placeholder="Дата рождения (ДД.ММ.ГГГГ) *">
+                    <input required name="phone" placeholder="Телефон *">
+                </div>
+                <input name="license" placeholder="В/У (серия и номер)" style="text-transform:uppercase;">
+                <input name="passport" placeholder="Паспорт (серия, номер, кем и когда выдан)">
+                <input name="address" placeholder="Адрес проживания">
+                <button type="submit" class="w-full bg-blue-600">Сохранить водителя</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-contract" class="fixed inset-0 hidden">
+        <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">
+                <h3 style="margin:0; font-size:16px;">Передача авто водителю</h3>
+                <button onclick="closeModal('modal-contract')" style="background:none; font-size:22px; color:#94a3b8; padding:0;">&times;</button>
+            </div>
+            <form onsubmit="saveContract(event)">
+                <input type="hidden" name="car_id" id="contract-car-id">
+                <div style="background:#f8fafc; padding:10px; border-radius:8px; font-size:12px; font-weight:600; margin-bottom:8px;" id="contract-car-info"></div>
+                <div class="grid-cols-2">
+                    <div>
+                        <label style="font-size:12px; color:#64748b; display:block; margin-bottom:4px;">Номер договора</label>
+                        <input name="contract_num" id="contract-num" placeholder="Если есть">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:#64748b; display:block; margin-bottom:4px;">Дата договора *</label>
+                        <input required type="date" name="start_date" id="contract-start-date">
+                    </div>
+                </div>
+                <div>
+                    <label style="font-size:12px; color:#64748b; display:block; margin-bottom:4px;">Выберите водителя *</label>
+                    <select required name="driver_id" id="contract-driver-select"></select>
+                </div>
+                <div>
+                    <label style="font-size:12px; color:#64748b; display:block; margin-bottom:4px;">Условия передачи *</label>
+                    <select name="type" id="contract-type" onchange="toggleBuyoutFields()">
+                        <option value="buyout">Аренда с правом выкупа</option>
+                        <option value="rent">Обычная аренда (без выкупа)</option>
+                    </select>
+                </div>
+                <div id="buyout-fields" class="grid-cols-2">
+                    <div>
+                        <label style="font-size:12px; color:#64748b; display:block; margin-bottom:4px;">Выкупная цена (₽)</label>
+                        <input type="number" name="total_price" id="contract-total-price">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:#64748b; display:block; margin-bottom:4px;">Первый взнос (₽)</label>
+                        <input type="number" name="initial_payment" placeholder="0">
+                    </div>
+                </div>
+                <div class="grid-cols-3">
+                    <div>
+                        <label style="font-size:12px; color:#64748b; display:block; margin-bottom:4px;">Платеж/мес *</label>
+                        <input required type="number" name="monthly_payment" id="contract-monthly" oninput="calcMonths()">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:#64748b; display:block; margin-bottom:4px;">Срок (мес.)</label>
+                        <input required type="number" name="months" id="contract-months" value="15">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:#64748b; display:block; margin-bottom:4px;">День оплаты</label>
+                        <input required type="number" name="pay_day" min="1" max="31" value="20">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600">Оформить договор</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-payment" class="fixed inset-0 hidden">
+        <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">
+                <h3 style="margin:0; font-size:16px;">Внести оплату</h3>
+                <button onclick="closeModal('modal-payment')" style="background:none; font-size:22px; color:#94a3b8; padding:0;">&times;</button>
+            </div>
+            <form onsubmit="savePayment(event)">
+                <input type="hidden" name="contract_id" id="payment-contract-id">
+                <div id="payment-info" style="background:#eff6ff; padding:10px; border-radius:8px; font-size:12px; color:#1e3a8a; margin-bottom:8px;"></div>
+                <div>
+                    <label style="font-size:12px; color:#64748b; display:block; margin-bottom:4px;">Сумма платежа (₽) *</label>
+                    <input required type="number" name="amount" id="payment-amount" style="font-size:18px; font-weight:bold;">
+                </div>
+                <div>
+                    <label style="font-size:12px; color:#64748b; display:block; margin-bottom:4px;">Дата оплаты</label>
+                    <input required type="date" name="date" id="payment-date">
+                </div>
+                <input name="note" placeholder="Комментарий (наличные, перевод...)">
+                <button type="submit" class="w-full bg-emerald-600">Зачислить платеж</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-details" class="fixed inset-0 hidden">
+        <div id="details-content"></div>
+    </div>
+
+    <div id="modal-print" class="hidden">
+        <div class="print-toolbar">
+            <button onclick="closeModal('modal-print')" style="background:#475569; color:#fff;">← Назад</button>
+            <div style="display:flex; gap:6px;">
+                <button onclick="downloadContractFile()" class="bg-blue-600">📥 Скачать файл</button>
+                <button onclick="window.print()" class="bg-emerald-600">🖨 Печать</button>
+            </div>
+        </div>
+        <div id="print-body" class="contract-paper"></div>
+    </div>
+    <script>
+         const LESSOR = {
+            city: 'г. Кемерово',
+            full_name: 'Мешков Сергей Владимирович',
+            birth_date: '17.12.1986 г.р.',
+            passport: 'паспорт 3206 247351, выдан отделом внутренних дел Кемеровского района Кемеровской области, 11.01.2007г.',
+            address_preamble: 'Кемеровский р-н, с. Ягуново, ул. Луговая, 10, 1',
+            address_short: 'Кемеровский район, с Ягуново<br>ул. Луговая, 10/1',
+            short_name: 'С.В. Мешков'
+        };
+
+        let db = JSON.parse(localStorage.getItem('autopark_db')) || { cars: [], drivers: [], contracts: [] };
+        let currentFilter = 'all';
+        let currentPrintTitle = 'Договор';
+
+        function saveDB() { localStorage.setItem('autopark_db', JSON.stringify(db)); renderAll(); }
+        function formatMoney(num) { return Number(num || 0).toLocaleString('ru-RU') + ' ₽'; }
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function maskDate(el) {
+            let v = el.value.replace(/\D/g, '').slice(0, 8);
+            if (v.length >= 5) el.value = v.slice(0, 2) + '.' + v.slice(2, 4) + '.' + v.slice(4);
+            else if (v.length >= 3) el.value = v.slice(0, 2) + '.' + v.slice(2);
+            else el.value = v;
+        }
+
+        function shortFio(fullName) {
+            const p = (fullName || '').trim().split(/\s+/);
+            if (p.length >= 3) return `${p[0]} ${p[1][0].toUpperCase()}.${p[2][0].toUpperCase()}.`;
+            if (p.length === 2) return `${p[0]} ${p[1][0].toUpperCase()}.`;
+            return fullName || '';
+        }
+
+        function switchTab(tab) {
+            ['fleet', 'drivers', 'archive'].forEach(t => {
+                const viewEl = document.getElementById('view-' + t);
+                const navEl = document.getElementById('nav-' + t);
+                if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
+                if (navEl) navEl.classList.toggle('tab-active', t === tab);
+            });
+            renderAll();
+        }
+
+        function setFilter(flt) {
+            currentFilter = flt;
+            ['all', 'buyout', 'rent', 'free'].forEach(f => {
+                const btn = document.getElementById('flt-' + f);
+                btn.className = f === flt ? 'bg-blue-600' : 'bg-white';
+                btn.style.margin = '0';
+            });
+            renderCars();
+        }
+
+        function openCarModal(carId) {
+            const form = document.getElementById('form-car');
+            form.reset();
+            if (carId) {
+                const car = db.cars.find(c => c.id === carId);
+                document.getElementById('modal-car-title').textContent = 'Редактировать авто';
+                form.elements['id'].value = car.id;
+                form.elements['brand'].value = car.brand || '';
+                form.elements['plate'].value = car.plate || '';
+                form.elements['body_type'].value = car.body_type || '';
+                form.elements['color'].value = car.color || '';
+                form.elements['year'].value = car.year || '';
+                form.elements['price'].value = car.price || '';
+                form.elements['vin'].value = car.vin || '';
+                form.elements['pts'].value = car.pts || '';
+                form.elements['chassis'].value = car.chassis || '';
+            } else {
+                document.getElementById('modal-car-title').textContent = 'Новый автомобиль';
+                form.elements['id'].value = '';
+            }
+            openModal('modal-car');
+        }
+
+        function calcMonths() {
+            const price = Number(document.getElementById('contract-total-price').value || 0);
+            const monthly = Number(document.getElementById('contract-monthly').value || 0);
+            if (price > 0 && monthly > 0) document.getElementById('contract-months').value = Math.ceil(price / monthly);
+        }
+
+        function saveCar(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const id = Number(fd.get('id'));
+            const data = {
+                id: id || Date.now(),
+                brand: fd.get('brand'),
+                plate: fd.get('plate').toUpperCase(),
+                body_type: fd.get('body_type'),
+                color: fd.get('color'),
+                year: fd.get('year'),
+                price: Number(fd.get('price')),
+                vin: fd.get('vin').toUpperCase(),
+                pts: fd.get('pts').toUpperCase(),
+                chassis: fd.get('chassis').toUpperCase()
+            };
+            if (id) {
+                const idx = db.cars.findIndex(c => c.id === id);
+                if (idx !== -1) db.cars[idx] = data;
+            } else {
+                db.cars.push(data);
+            }
+            e.target.reset(); closeModal('modal-car'); saveDB();
+        }
+
+        function deleteCar(carId) {
+            if (db.contracts.some(c => c.car_id === carId && c.status === 'active')) {
+                alert('Нельзя удалить автомобиль, пока он выдан водителю. Сначала оформите возврат авто.');
+                return;
+            }
+            if (!confirm('Удалить автомобиль из базы навсегда?')) return;
+            db.cars = db.cars.filter(c => c.id !== carId);
+            closeModal('modal-details'); saveDB();
+        }
+
+        function openDriverModal(driverId) {
+            const form = document.getElementById('form-driver');
+            form.reset();
+            if (driverId) {
+                const d = db.drivers.find(x => x.id === driverId);
+                if (!d) return;
+                document.getElementById('modal-driver-title').textContent = 'Редактировать водителя';
+                form.elements['id'].value = d.id;
+                form.elements['full_name'].value = d.full_name || '';
+                form.elements['birth_date'].value = d.birth_date || '';
+                form.elements['phone'].value = d.phone || '';
+                form.elements['license'].value = d.license || '';
+                form.elements['passport'].value = d.passport || '';
+                form.elements['address'].value = d.address || '';
+            } else {
+                document.getElementById('modal-driver-title').textContent = 'Новый водитель';
+                form.elements['id'].value = '';
+            }
+            openModal('modal-driver');
+        }
+
+        function saveDriver(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const id = Number(fd.get('id'));
+            const data = {
+                id: id || Date.now(),
+                full_name: fd.get('full_name'),
+                birth_date: fd.get('birth_date'),
+                phone: fd.get('phone'),
+                license: fd.get('license').toUpperCase(),
+                passport: fd.get('passport'),
+                address: fd.get('address')
+            };
+            if (id) {
+                const idx = db.drivers.findIndex(x => x.id === id);
+                if (idx !== -1) db.drivers[idx] = data;
+            } else {
+                db.drivers.push(data);
+            }
+            e.target.reset(); closeModal('modal-driver'); saveDB();
+        }
+
+        function deleteDriver(driverId) {
+            if (db.contracts.some(c => c.driver_id === driverId && c.status === 'active')) {
+                alert('Нельзя удалить водителя с активным договором. Сначала оформите возврат авто.');
+                return;
+            }
+            if (!confirm('Удалить водителя из базы?')) return;
+            db.drivers = db.drivers.filter(d => d.id !== driverId);
+            saveDB();
+        }
+
+        function deletePayment(contractId, paymentId) {
+            if (!confirm('Удалить этот ошибочный платеж? Остаток долга пересчитается автоматически.')) return;
+            const c = db.contracts.find(x => x.id === contractId);
+            if (!c) return;
+            c.payments = c.payments.filter(p => p.id !== paymentId);
+            if (c.status === 'completed') c.status = 'active';
+            saveDB(); openDetails(c.car_id);
+        }
+
+        function openContractModal(carId) {
+            if (db.drivers.length === 0) {
+                alert('Сначала добавьте водителя во вкладке «Водители».');
+                switchTab('drivers'); openModal('modal-driver'); return;
+            }
+            const car = db.cars.find(c => c.id === carId);
+
+            document.getElementById('contract-car-id').value = car.id;
+            document.getElementById('contract-car-info').innerText = `${car.brand} (${car.plate}) • Цена: ${formatMoney(car.price)}`;
+            document.getElementById('contract-num').value = '';
+            document.getElementById('contract-total-price').value = car.price;
+            document.getElementById('contract-start-date').valueAsDate = new Date();
+            document.getElementById('contract-type').value = 'buyout';
+            toggleBuyoutFields();
+            document.getElementById('contract-driver-select').innerHTML = db.drivers.map(d => `<option value="${d.id}">${d.full_name} (${d.phone})</option>`).join('');
+            openModal('modal-contract');
+        }
+
+        function toggleBuyoutFields() {
+            document.getElementById('buyout-fields').classList.toggle('hidden', document.getElementById('contract-type').value === 'rent');
+        }
+
+        function saveContract(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const type = fd.get('type');
+            const totalPrice = type === 'buyout' ? Number(fd.get('total_price')) : 0;
+            const initPay = type === 'buyout' ? Number(fd.get('initial_payment')) : 0;
+            const payments = initPay > 0 ? [{ id: Date.now() + 1, date: fd.get('start_date'), amount: initPay, note: 'Первоначальный взнос' }] : [];
+            db.contracts.push({
+                id: Date.now(),
+                contract_num: fd.get('contract_num') || '',
+                car_id: Number(fd.get('car_id')),
+                driver_id: Number(fd.get('driver_id')),
+                type,
+                total_price: totalPrice,
+                monthly_payment: Number(fd.get('monthly_payment')),
+                months: Number(fd.get('months') || 15),
+                pay_day: Number(fd.get('pay_day')),
+                start_date: fd.get('start_date'),
+                status: 'active',
+                payments
+            });
+            e.target.reset(); closeModal('modal-contract'); saveDB();
+        }
+
+        function openPaymentModal(contractId) {
+            const c = db.contracts.find(x => x.id === contractId);
+            const car = db.cars.find(x => x.id === c.car_id);
+            const driver = db.drivers.find(x => x.id === c.driver_id);
+            document.getElementById('payment-contract-id').value = c.id;
+            document.getElementById('payment-info').innerText = `${car.brand} (${car.plate}) — ${driver.full_name}`;
+            document.getElementById('payment-amount').value = c.monthly_payment;
+            document.getElementById('payment-date').valueAsDate = new Date();
+            openModal('modal-payment');
+        }
+
+        function savePayment(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const c = db.contracts.find(x => x.id === Number(fd.get('contract_id')));
+            c.payments.push({ id: Date.now(), date: fd.get('date'), amount: Number(fd.get('amount')), note: fd.get('note') || 'Ежемесячный платеж' });
+            if (c.type === 'buyout' && c.payments.reduce((s, p) => s + p.amount, 0) >= c.total_price) {
+                c.status = 'completed'; c.end_date = fd.get('date'); alert('Автомобиль полностью выкуплен!');
+            }
+            e.target.reset(); closeModal('modal-payment'); saveDB();
+        }
+
+        function returnCar(contractId) {
+            if (!confirm('Оформить возврат авто? Договор уйдет в архив, а машина станет свободной.')) return;
+            const c = db.contracts.find(x => x.id === contractId);
+            c.status = 'returned'; c.end_date = new Date().toISOString().split('T')[0];
+            closeModal('modal-details'); saveDB();
+        }
+
+        function openDetails(carId) {
+            const car = db.cars.find(c => c.id === carId);
+            const ac = db.contracts.find(c => c.car_id === carId && c.status === 'active');
+            const past = db.contracts.filter(c => c.car_id === carId && c.status !== 'active');
+            const box = document.getElementById('details-content');
+            box.innerHTML = '';
+
+            const header = document.createElement('div');
+            header.style.cssText = 'display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;';
+            header.innerHTML = `<div><h3 style="margin:0; font-size:16px;">${car.brand}</h3><span style="font-size:12px; background:#e2e8f0; padding:2px 6px; border-radius:4px;">${car.plate}</span></div>` +
+                `<div style="display:flex; align-items:center; gap:6px;">` +
+                `<button onclick="closeModal('modal-details');openCarModal(${car.id})" class="bg-slate-100">✏️ Изм.</button>` +
+                `<button onclick="deleteCar(${car.id})" class="bg-rose-100">🗑</button>` +
+                `<button onclick="closeModal('modal-details')" style="background:none; font-size:22px; color:#94a3b8; padding:0 4px;">&times;</button>` +
+                `</div>`;
+            box.appendChild(header);
+
+            const specs = document.createElement('div');
+            specs.style.cssText = 'font-size:12px; color:#475569; background:#f8fafc; padding:10px; border-radius:8px; margin-bottom:10px; line-height:1.5;';
+            specs.innerHTML = `<div><b>Кузов / Цвет / Год:</b> ${car.body_type||'-'} / ${car.color||'-'} / ${car.year||'-'}</div>` +
+                `<div><b>VIN:</b> ${car.vin||'-'}</div>` +
+                `<div><b>ПТС:</b> ${car.pts||'-'} | <b>Шасси:</b> ${car.chassis||'-'}</div>`;
+            box.appendChild(specs);
+
+            if (ac) {
+                const d = db.drivers.find(x => x.id === ac.driver_id);
+                const paid = ac.payments.reduce((s, p) => s + p.amount, 0);
+                const debt = Math.max(0, ac.total_price - paid);
+
+                const block = document.createElement('div');
+                block.style.cssText = 'background:#eff6ff; border:1px solid #bfdbfe; padding:12px; border-radius:12px; margin-bottom:10px;';
+                let finHtml = ac.type === 'buyout'
+                    ? `<div class="grid-cols-3" style="text-align:center; background:#fff; padding:8px; border-radius:8px; border:1px solid #e2e8f0; font-size:12px; margin:8px 0;"><div><span style="color:#94a3b8; display:block;">Цена</span><b>${formatMoney(ac.total_price)}</b></div><div><span style="color:#94a3b8; display:block;">Внесено</span><b class="text-emerald-600">${formatMoney(paid)}</b></div><div><span style="color:#94a3b8; display:block;">Остаток</span><b class="text-rose-600">${formatMoney(debt)}</b></div></div>`
+                    : `<div style="background:#fff; padding:8px; border-radius:8px; border:1px solid #e2e8f0; font-size:12px; margin:8px 0;">Аренда: <b>${formatMoney(ac.monthly_payment)}/мес</b> (Всего: ${formatMoney(paid)})</div>`;
+
+                block.innerHTML = `<div style="display:flex; justify-content:space-between; font-size:11px; font-weight:bold; color:#2563eb;"><span>${ac.type==='buyout'?'АРЕНДА С ВЫКУПОМ':'АРЕНДА'}</span><span>${ac.contract_num ? 'Договор № ' + ac.contract_num : ''}</span></div>` +
+                    `<div style="font-weight:bold; font-size:14px; margin-top:4px;">${d.full_name}</div>` +
+                    `<div style="font-size:12px; color:#64748b;">${d.phone} • Оплата ${ac.pay_day}-го числа (${ac.months||15} мес.)</div>` +
+                    finHtml +
+                    `<div class="grid-cols-2" style="margin-top:8px;">` +
+                    `<button onclick="printContract(${ac.id})" class="bg-slate-800">🖨 Печать договора</button>` +
+                    `<button onclick="returnCar(${ac.id})" class="bg-rose-100">↩ Возврат авто</button>` +
+                    `</div>`;
+                box.appendChild(block);
+
+                const hist = document.createElement('div');
+                const rows = ac.payments.slice().reverse().map(p =>
+                    `<div style="padding:8px; display:flex; justify-content:space-between; align-items:center; background:#fff; border-bottom:1px solid #f1f5f9;">` +
+                        `<div><b>${p.date}</b><span style="color:#94a3b8; display:block; font-size:11px;">${p.note}</span></div>` +
+                        `<div style="display:flex; align-items:center; gap:8px;">` +
+                            `<b class="text-emerald-600">+${formatMoney(p.amount)}</b>` +
+                            `<button onclick="deletePayment(${ac.id},${p.id})" class="bg-rose-100" style="padding:2px 7px;">&times;</button>` +
+                        `</div>` +
+                    `</div>`
+                ).join('') || `<div style="padding:8px; color:#94a3b8;">Платежей нет</div>`;
+                hist.innerHTML = `<h4 style="margin:8px 0 6px; font-size:12px; color:#64748b;">История платежей (${ac.payments.length})</h4><div style="border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; font-size:12px;">${rows}</div>`;
+                box.appendChild(hist);
+            } else {
+                const freeBox = document.createElement('div');
+                freeBox.style.cssText = 'text-align:center; padding:14px; background:#f8fafc; border-radius:12px; border:1px dashed #cbd5e1;';
+                freeBox.innerHTML = `<div style="font-size:12px; color:#64748b; margin-bottom:8px;">Автомобиль свободен</div><button onclick="closeModal('modal-details');openContractModal(${car.id})" class="w-full bg-blue-600">Выдать водителю</button>`;
+                box.appendChild(freeBox);
+            }
+
+            if (past.length) {
+                const pastBox = document.createElement('div');
+                pastBox.style.cssText = 'margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;';
+                const pRows = past.map(pc => {
+                    const d = db.drivers.find(x => x.id === pc.driver_id);
+                    const sum = pc.payments.reduce((s, p) => s + p.amount, 0);
+                    return `<div style="font-size:12px; background:#f1f5f9; padding:8px; border-radius:6px; display:flex; justify-content:space-between; margin-bottom:4px;"><span>${d?d.full_name:'Удален'} (${pc.start_date})</span><b>Внесено: ${formatMoney(sum)}</b></div>`;
+                }).join('');
+                pastBox.innerHTML = `<h4 style="margin:0 0 6px; font-size:12px; color:#94a3b8;">Предыдущие водители:</h4>` + pRows;
+                box.appendChild(pastBox);
+            }
+            openModal('modal-details');
+        }
+        function renderDrivers() {
+            const list = document.getElementById('drivers-list');
+            list.innerHTML = '';
+            if (!db.drivers.length) {
+                list.innerHTML = `<div style="text-align:center; font-size:14px; color:#94a3b8; padding:30px 0;">Список водителей пуст</div>`;
+                return;
+            }
+            db.drivers.forEach(d => {
+                const item = document.createElement('div');
+                item.className = 'bg-white';
+                item.style.cssText = 'display:flex; justify-content:space-between; align-items:flex-start; gap:8px; font-size:12px;';
+
+                const info = document.createElement('div');
+                info.style.cssText = 'cursor:pointer; flex:1; line-height:1.4;';
+                info.onclick = function() { openDriverModal(d.id); };
+                info.innerHTML = `<div style="font-weight:bold; font-size:14px;">${d.full_name}${d.birth_date ? ` <span style="font-size:12px; font-weight:normal; color:#94a3b8;">(${d.birth_date})</span>` : ''}</div>` +
+                    `<div style="color:#475569;">📞 ${d.phone} | В/У: ${d.license || '-'}</div>` +
+                    `<div style="color:#94a3b8;">${d.address || ''}</div>`;
+
+                const btns = document.createElement('div');
+                btns.style.cssText = 'display:flex; gap:6px;';
+                btns.innerHTML = `<button type="button" onclick="openDriverModal(${d.id})" class="bg-slate-100">✏️</button>` +
+                    `<button type="button" onclick="deleteDriver(${d.id})" class="bg-rose-100">🗑</button>`;
+
+                item.append(info, btns);
+                list.appendChild(item);
+            });
+        }
+
+        function formatDateRu(iso) {
+            if (!iso) return '';
+            const p = iso.split('-');
+            return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}г.` : iso;
+        }
+
+        function numToWordsRu(n) {
+            n = Math.floor(Number(n) || 0);
+            if (n === 0) return 'ноль';
+            const ones = ['', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять', 'десять', 'одиннадцать', 'двенадцать', 'тринадцать', 'четырнадцать', 'пятнадцать', 'шестнадцать', 'семнадцать', 'восемьнадцать', 'девятнадцать'];
+            const onesF = ['', 'одна', 'две', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять'];
+            const tens = ['', '', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто'];
+            const hundreds = ['', 'сто', 'двести', 'триста', 'четыреста', 'пятьсот', 'шестьсот', 'семьсот', 'восемьсот', 'девятьсот'];
+            function triad(num, fem) {
+                let res = [];
+                if (num >= 100) { res.push(hundreds[Math.floor(num / 100)]); num %= 100; }
+                if (num >= 20) { res.push(tens[Math.floor(num / 10)]); num %= 10; }
+                if (num > 0) res.push(fem && num < 10 ? onesF[num] : ones[num]);
+                return res.join(' ');
+            }
+            let out = [];
+            const mil = Math.floor(n / 1000000);
+            if (mil > 0) {
+                const m10 = mil % 10, m100 = mil % 100;
+                const w = (m100 >= 11 && m100 <= 19) ? 'миллионов' : (m10 === 1 ? 'миллион' : (m10 >= 2 && m10 <= 4 ? 'миллиона' : 'миллионов'));
+                out.push(`${triad(mil, false)} ${w}`);
+                n %= 1000000;
+            }
+            const th = Math.floor(n / 1000);
+            if (th > 0) {
+                const t10 = th % 10, t100 = th % 100;
+                const w = (t100 >= 11 && t100 <= 19) ? 'тысяч' : (t10 === 1 ? 'тысяча' : (t10 >= 2 && t10 <= 4 ? 'тысячи' : 'тысяч'));
+                out.push(`${triad(th, true)} ${w}`);
+                n %= 1000;
+            }
+            if (n > 0) out.push(triad(n, false));
+            return out.join(' ').trim();
+        }
+
+        function printContract(contractId) {
+            const c = db.contracts.find(x => x.id === contractId);
+            const car = db.cars.find(x => x.id === c.car_id);
+            const d = db.drivers.find(x => x.id === c.driver_id);
+            const baseTitle = c.type === 'buyout' ? 'Договор аренды транспортного средства с правом выкупа' : 'Договор аренды транспортного средства';
+            const title = baseTitle + (c.contract_num ? ` № ${c.contract_num}` : '');
+            currentPrintTitle = title;
+
+            const mWords = numToWordsRu(c.monthly_payment);
+            const mWordsCap = mWords ? mWords[0].toUpperCase() + mWords.slice(1) : '';
+            const tWords = numToWordsRu(c.total_price);
+            const tWordsCap = tWords ? tWords[0].toUpperCase() + tWords.slice(1) : '';
+            const termMonths = c.months || 15;
+
+            const lines = [
+                `<h2>${title}</h2>`,
+                `<div class="top"><span>${LESSOR.city}</span><span>${formatDateRu(c.start_date)}</span></div>`,
+                `<p>${LESSOR.full_name}, ${LESSOR.birth_date}, ${LESSOR.passport}, проживающий по адресу: ${LESSOR.address_preamble}, именуемый в дальнейшем "Арендодатель", с одной и ${d.full_name}, ${d.birth_date ? d.birth_date + ' г.р. ' : ''}${d.passport || 'паспорт ____________________'}, проживающий по адресу: ${d.address || '____________________'}, именуемый в дальнейшем "Арендатор", а вместе именуемые "Стороны", заключили настоящий договор о нижеследующем:</p>`,
+                `<h3>1. Предмет договора</h3>`,
+                `<p>1.1. Предметом настоящего договора аренды является предоставление Арендодателем во временное владение и пользование, за плату Арендатору транспортного средства марки ${car.brand};</p>`,
+                `<ul><li>${car.brand};</li><li>Идентификационный номер (VIN) ${car.vin || 'ОТСУТСТВУЕТ'}</li><li>модификация (тип) ${car.body_type || '-'};</li><li>${car.year ? car.year + 'г.' : '-'};</li><li>государственный номер ${car.plate};</li><li>Паспорт транспортного средства ${car.pts || '-'};</li><li>${car.color || '-'};</li><li>N шасси (рамы) ${car.chassis || 'ОТСУТСТВУЕТ'};</li></ul>`,
+                `<p>1.2. Указанное транспортное средство находится в исправном состоянии, отвечающем требованиям, предъявляемым к эксплуатируемым транспортным средствам.</p>`,
+                `<p>1.3. Арендатор своими силами и за свой счет обеспечивает надлежащую эксплуатацию, а также несет расходы по содержанию транспортного средства и расходы, возникающие в связи с его эксплуатацией, в течение всего срока действия договора.</p>`,
+                `<p>1.4. Арендатор не вправе распоряжаться транспортным средством без согласования с Арендодателем. Передача транспортного средства в субаренду возможна также по согласованию с Арендодателем.</p>`,
+                `<h3>2. Платежи и порядок расчетов</h3>`,
+                `<p>2.1. Стоимость пользования транспортным средством, переданным в аренду, составляет ${c.monthly_payment} (${mWordsCap}) рублей в месяц.</p>`,
+                `<p>2.2. Указанная арендная плата выплачивается Арендатором путем перечисления на счет Арендодателя до ${c.pay_day} числа каждого месяца в течение ${termMonths} месяцев.</p>`,
+                c.type === 'buyout' ? `<p>2.3. Выкупная цена арендуемого транспортного средства составляет ${c.total_price} (${tWordsCap}) рублей.</p>` : '',
+                `<p>2.4. Размер арендной платы и выкупной цены, при наличии в том необходимости и объективных реальностей, может в период срока действия договора изменяться по соглашению Сторон.</p>`,
+                `<p>2.5. Арендатор вправе требовать от Арендодателя уменьшения арендной платы и выкупной цены в соответствующем размере, если в силу обстоятельств, на которые он не может повлиять и за результат наступления которых не может быть ответственен, условия использования взятого в аренду транспортного средства, предусмотренные договором, или состояние находящегося в аренде транспортного средства существенно ухудшились.</p>`,
+                c.type === 'buyout' ? `<h3>3. Переход права собственности</h3><p>3.1. После внесения обусловленной договором выкупной цены Арендодателю транспортное средство переходит в собственность Арендатора.</p><p>3.2. Реализация права Арендатора на выкуп транспортного средства и переход права собственности оформляется путем составления и подписания Сторонами дополнительного соглашения.</p>` : '',
+                `<h3>4. Обязанности Арендодателя</h3>`,
+                `<p>4.1. Передать Арендатору по акту приема-передачи транспортное средство, являющееся объектом аренды, и относящуюся к нему техническую документацию в течение 3 дней со дня подписания настоящего договора.</p>`,
+                `<p>4.2. Проверить исправность сдаваемого в аренду транспортного средства в присутствии Арендатора.</p>`,
+                `<h3>5. Обязанности Арендатора</h3>`,
+                `<p>5.1. Принять от Арендодателя по акту приема-передачи транспортное средство в течение 3 дней с даты подписания настоящего договора.</p>`,
+                `<p>5.2. Нести расходы на содержание арендованного транспортного средства, его страхование, включая страхование автогражданской ответственности (ОСАГО), а также расходы, возникающие в связи с его эксплуатацией.</p>`,
+                `<p>5.3. Своевременно оплачивать штрафы за нарушение правил дорожного движения в случае их возникновения.</p>`,
+                `<p>5.4. В течение всего срока действия договора аренды транспортного средства поддерживать его в надлежащем техническом состоянии, а также осуществлять регулярное техническое обслуживание, текущий ремонт, обеспечивать транспортное средство необходимыми запасными частями и другими принадлежностями.</p>`,
+                `<p>5.5. В случае изменения местонахождения или финансового состояния известить об этом Арендодателя в течение 14 рабочих дней.</p>`,
+                `<p>5.6. Своевременно производить платежи, обусловленные договором.</p>`,
+                `<h3>6. Срок действия договора</h3>`,
+                `<p>6.1. Настоящий договор заключен Сторонами сроком на ${termMonths} месяцев и вступает в силу со дня его подписания Сторонами.</p>`,
+                `<p>6.2. Настоящий договор может быть расторгнут Арендодателем в одностороннем порядке при систематическом (более двух раз) невыполнении Арендатором своих обязанностей по договору в части, касающейся своевременных платежей по уплате арендной платы.</p>`,
+                `<p>6.3. В случае расторжения настоящего договора по основаниям, указанным в п. 6.2., транспортное средство возвращается Арендатором в течение 1 дня со дня расторжения договора.</p>`,
+                `<p>6.4. Действие настоящего договора прекращается в случае исполнения Арендатором всех своих обязательств по договору, в том числе при полной и досрочной выплате Арендатором всей суммы выкупной цены, а также при возврате транспортного средства Арендодателю.</p>`,
+                `<h3>7. Ответственность Сторон</h3>`,
+                `<p>7.1. Сторона договора, неисполнившая или исполнившая ненадлежащим образом свои обязательства по договору, несет ответственность при наличии вины.</p>`,
+                `<p>7.2. Арендатор обязан возместить Арендодателю убытки, причиненные в случае гибели или повреждения арендованного транспортного средства, если Арендодатель докажет, что гибель или повреждение произошли в результате наступления обстоятельств, за которые Арендатор несет ответственность в соответствии с действующим законодательством или условиями настоящего договора.</p>`,
+                `<p>7.3. Сторона договора, имущественные интересы которой нарушены в результате неисполнения или ненадлежащего исполнения обязательств по договору другой Стороной, вправе требовать полного возмещения причиненных ей этой Стороной убытков.</p>`,
+                `<p>7.4. В случае задержки арендатором арендной платы более чем на 60 календарных дней, Арендодатель оставляет за собой право расторгнуть настоящий Договор с возвратом транспортного средства в свое пользование.</p>`,
+                `<h3>8. Порядок разрешения споров</h3>`,
+                `<p>8.1. Стороны будут принимать все меры для регулирования возникающих споров и разногласий путем переговоров.</p>`,
+                `<p>8.2. При недостижении взаимопонимания спор передается на разрешение арбитражного суда согласно действующей подсудности.</p>`,
+                `<h3>9. Заключительные условия</h3>`,
+                `<p>9.1. Стороны не вправе передавать свои права или обязательства по настоящему договору третьим лицам без письменного согласия на то другой Стороны.</p>`,
+                `<p>9.2. Изменения и дополнения к настоящему договору совершаются в письменной форме и подписываются Сторонами.</p>`,
+                `<p>9.3. Все дополнительные соглашения прилагаются к настоящему договору и являются его неотъемлемой частью.</p>`,
+                `<p>9.4. Настоящий договор составлен в трех аутентичных экземплярах, имеющих одинаковую юридическую силу, два экземпляра хранятся у Арендодателя, третий экземпляр передается Арендатору.</p>`,
+                `<p>9.5. По вопросам, не нашедшим отражения в договоре, Стороны руководствуются действующим законодательством.</p>`,
+                `<h3>10. Реквизиты и подписи Сторон</h3>`,
+		`<table class="signs"><tr><td>Арендодатель<br><br>${LESSOR.full_name}<br>${LESSOR.address_short}<br><br><br>__________________${LESSOR.short_name}</td><td>Арендатор<br><br>${d.full_name}<br>${d.address || ''}${d.phone ? '<br>Тел.: ' + d.phone : ''}<br><br><br>__________________${shortFio(d.full_name)}</td></tr></table>`
+            ];
+
+            document.getElementById('print-body').innerHTML = lines.join('');
+            openModal('modal-print');
+        }
+
+        function downloadContractFile() {
+            const content = document.getElementById('print-body').innerHTML;
+            const styles = document.querySelector('style').innerHTML;
+            const html = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>${currentPrintTitle}</title><style>${styles} body{background:#fff;padding:20px;}</style></head><body><div class="contract-paper">${content}</div></body></html>`;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+            a.download = currentPrintTitle.replace(/[^a-zA-Zа-яА-Я0-9№_-]/g, '_') + '.html';
+            a.click();
+        }
+
+        function renderCars() {
+            let totalDebt = 0, monthlyPlan = 0, activeCount = 0;
+            const list = document.getElementById('cars-list');
+            list.innerHTML = '';
+
+            db.cars.forEach(car => {
+                const c = db.contracts.find(x => x.car_id === car.id && x.status === 'active');
+                const statusType = c ? c.type : 'free';
+                if (c) {
+                    activeCount++;
+                    monthlyPlan += c.monthly_payment;
+                    if (c.type === 'buyout') totalDebt += Math.max(0, c.total_price - c.payments.reduce((s, p) => s + p.amount, 0));
+                }
+                if (currentFilter !== 'all' && currentFilter !== statusType) return;
+
+                const card = document.createElement('div');
+                card.className = 'bg-white';
+
+                if (!c) {
+                    card.innerHTML =
+                        `<div onclick="openDetails(${car.id})" style="cursor:pointer; margin-bottom:10px;">` +
+                        `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">` +
+                            `<b style="font-size:15px;">${car.brand}</b>` +
+                            `<span style="font-size:12px; background:#f1f5f9; padding:2px 6px; border-radius:4px; border:1px solid #e2e8f0; white-space:nowrap;">${car.plate}</span>` +
+                        `</div>` +
+                        `<div style="font-size:12px; color:#64748b;">Оценка: ${formatMoney(car.price)}${car.color ? ' • ' + car.color : ''}</div>` +
+                    `</div>` +
+                    `<button onclick="openContractModal(${car.id})" class="w-full bg-blue-50">Выдать водителю</button>`;
+                } else {
+                    const driver = db.drivers.find(d => d.id === c.driver_id);
+                    const debt = Math.max(0, c.total_price - c.payments.reduce((s, p) => s + p.amount, 0));
+                    const badgeStyle = c.type === 'buyout' ? 'background:#fef3c7; color:#92400e;' : 'background:#dbeafe; color:#1e40af;';
+                    const mainVal = c.type === 'buyout' ? formatMoney(debt) : formatMoney(c.monthly_payment);
+                    const subVal = c.type === 'buyout' ? `по ${formatMoney(c.monthly_payment)}/мес (${c.pay_day}-го)` : '';
+                    const valClass = c.type === 'buyout' ? 'text-rose-600' : '';
+                    const typeLabel = c.type === 'buyout' ? 'Выкуп' : 'Аренда';
+                    const subLabel = c.type === 'buyout' ? 'Остаток к выплате' : 'Платеж в месяц';
+
+                    card.innerHTML =
+                        `<div onclick="openDetails(${car.id})" style="display:flex; justify-content:space-between; align-items:flex-start; cursor:pointer; margin-bottom:10px;">` +
+                            `<div>` +
+                                `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">` +
+                                    `<b style="font-size:15px;">${car.brand}</b>` +
+                                    `<span style="font-size:12px; background:#f1f5f9; padding:2px 6px; border-radius:4px; border:1px solid #e2e8f0;">${car.plate}</span>` +
+                                `</div>` +
+                                `<div style="font-size:12px; color:#475569; margin-top:4px;">👤 ${driver ? driver.full_name : '-'}</div>` +
+                                (c.contract_num ? `<div style="font-size:11px; color:#94a3b8; margin-top:2px;">Договор № ${c.contract_num}</div>` : '') +
+                            `</div>` +
+                            `<span style="font-size:11px; font-weight:600; padding:3px 8px; border-radius:99px; ${badgeStyle}">${typeLabel}</span>` +
+                        `</div>` +
+                        `<div style="padding-top:10px; border-top:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center;">` +
+                            `<div>` +
+                                `<span style="font-size:11px; color:#94a3b8; display:block;">${subLabel}</span>` +
+                                `<b style="font-size:16px;" class="${valClass}">${mainVal}</b>` +
+                                (subVal ? `<span style="font-size:11px; color:#94a3b8; display:block;">${subVal}</span>` : '') +
+                            `</div>` +
+                            `<button onclick="openPaymentModal(${c.id})" class="bg-emerald-600">+ Платеж</button>` +
+                        `</div>`;
+                }
+                list.appendChild(card);
+            });
+
+            if (!list.children.length) {
+                list.innerHTML = `<div style="text-align:center; font-size:14px; color:#94a3b8; padding:30px 0;">Нет автомобилей в этой категории</div>`;
+            }
+            document.getElementById('stat-total-debt').textContent = formatMoney(totalDebt);
+            document.getElementById('stat-monthly-plan').textContent = formatMoney(monthlyPlan);
+            const totalReceived = db.contracts.reduce((sum, contract) => sum + contract.payments.reduce((pSum, p) => pSum + p.amount, 0), 0);
+            document.getElementById('stat-total-received').textContent = formatMoney(totalReceived);
+            document.getElementById('header-stats').textContent = `Машин: ${db.cars.length} • В работе: ${activeCount}`;
+        }
+
+        function renderArchive() {
+            const list = document.getElementById('archive-list');
+            list.innerHTML = '';
+            const closed = db.contracts.filter(c => c.status !== 'active');
+            if (!closed.length) {
+                list.innerHTML = `<div style="text-align:center; font-size:14px; color:#94a3b8; padding:24px 0;">Архив пока пуст</div>`;
+                return;
+            }
+            closed.forEach(c => {
+                const car = db.cars.find(x => x.id === c.car_id);
+                const driver = db.drivers.find(x => x.id === c.driver_id);
+                const paid = c.payments.reduce((s, p) => s + p.amount, 0);
+                const item = document.createElement('div');
+                item.className = 'bg-white';
+                item.style.fontSize = '12px';
+                item.innerHTML =
+                    `<div style="display:flex; justify-content:space-between; font-weight:bold; margin-bottom:4px;">` +
+                        `<span>${car ? `${car.brand} (${car.plate})` : 'Удалено'}</span>` +
+                        `<span class="${c.status === 'completed' ? 'text-emerald-600' : 'text-rose-600'}">${c.status === 'completed' ? 'Выкуплено' : 'Возврат авто'}</span>` +
+                    `</div>` +
+                    `<div>Водитель: ${driver ? driver.full_name : '-'}</div>` +
+                    `<div style="color:#64748b; margin-top:2px;">Период: ${c.start_date} — ${c.end_date || 'н.в.'} • Выплачено: ${formatMoney(paid)}</div>`;
+                list.appendChild(item);
+            });
+        }
+
+        function exportData() {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+            a.download = 'autopark_backup_' + new Date().toISOString().split('T')[0] + '.json';
+            a.click();
+        }
+
+        function importData(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const p = JSON.parse(ev.target.result);
+                    if (p.cars && p.drivers && p.contracts) {
+                        db = p; saveDB(); alert('База восстановлена!');
+                    }
+                } catch {
+                    alert('Ошибка файла.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function renderPeriodReport() {
+            const fromEl = document.getElementById('rep-from');
+            const toEl = document.getElementById('rep-to');
+            if (!fromEl || !toEl) return;
+            if (!fromEl.value) {
+                const now = new Date();
+                const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+                fromEl.value = firstDay.toISOString().split('T')[0];
+                toEl.value = now.toISOString().split('T')[0];
+            }
+            const from = fromEl.value, to = toEl.value;
+            let periodSum = 0;
+            const items = [];
+            db.contracts.forEach(c => {
+                const car = db.cars.find(x => x.id === c.car_id);
+                const driver = db.drivers.find(x => x.id === c.driver_id);
+                c.payments.forEach(p => {
+                    if ((!from || p.date >= from) && (!to || p.date <= to)) {
+                        periodSum += p.amount;
+                        items.push({
+                            date: p.date,
+                            amount: p.amount,
+                            note: p.note,
+                            car: car ? `${car.brand} (${car.plate})` : 'Авто',
+                            driver: driver ? driver.full_name : '-'
+                        });
+                    }
+                });
+            });
+            items.sort((a, b) => b.date.localeCompare(a.date));
+            document.getElementById('rep-sum').textContent = formatMoney(periodSum);
+            const list = document.getElementById('rep-list');
+            if (!items.length) {
+                list.innerHTML = `<div style="padding:12px; text-align:center; color:#94a3b8;">За выбранный период платежей нет</div>`;
+                return;
+            }
+            list.innerHTML = items.map(it =>
+                `<div style="padding:8px; display:flex; justify-content:space-between; align-items:center; background:#fff; border-bottom:1px solid #f1f5f9;">` +
+                    `<div><b>${it.car}</b> • ${it.date}<span style="color:#94a3b8; display:block; font-size:11px;">${it.driver} (${it.note})</span></div>` +
+                    `<b class="text-emerald-600">+${formatMoney(it.amount)}</b>` +
+                `</div>`
+            ).join('');
+        }
+
+        function renderAll() {
+            renderCars();
+            renderDrivers();
+            renderArchive();
+            renderPeriodReport();
+        }
+
+        renderAll();
+    </script>
+</body>
+</html>
