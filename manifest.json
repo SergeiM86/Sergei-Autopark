@@ -1,6 +1,6 @@
 {
-  "name": "Серегин автопарк",
-  "short_name": "Серегин автопарк",
+  "name": "Автопарк Инфинити",
+  "short_name": "Автопарк Инфинити",
   "start_url": "index.html",
   "display": "standalone",
   "background_color": "#cbd5e1",
