@@ -1298,7 +1298,7 @@
             const td1 = addEl(tr, 'td');
             td1.innerText = 'Арендодатель\n' + LESSOR.full_name + '\n' + LESSOR.address_short + '\n\n_____________________' + LESSOR.short_name;
             const td2 = addEl(tr, 'td');
-            td2.innerText = 'Арендатор\n' + d.full_name + '\n' + (d.address || '') + '\n\n_____________________' + dShort;
+            td2.innerText = 'Арендатор\n' + d.full_name + '\n' + (d.address || '') + (d.phone ? '\nТел.: ' + d.phone : '') + '\n\n_____________________' + dShort;
 
             openModal('modal-print');
         }
