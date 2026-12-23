@@ -1286,6 +1286,12 @@
             a.click();
         }
 
+        function deleteArchivedContract(contractId) {
+            if (!confirm('Удалить эту запись из архива навсегда?')) return;
+            db.contracts = db.contracts.filter(c => c.id !== contractId);
+            saveDB();
+        }
+
         function renderArchive() {
             const list = document.getElementById('archive-list');
             list.innerHTML = '';
@@ -1302,10 +1308,16 @@
                 item.className = 'bg-white';
                 item.style.fontSize = '12px';
 
-                const topRow = addEl(item, 'div', '', 'display:flex; justify-content:space-between; font-weight:bold; margin-bottom:4px;');
+                const topRow = addEl(item, 'div', '', 'display:flex; justify-content:space-between; align-items:center; font-weight:bold; margin-bottom:4px;');
                 addEl(topRow, 'span', car ? car.brand + ' (' + car.plate + ')' : 'Удалено');
-                const stSpan = addEl(topRow, 'span', c.status === 'completed' ? 'Выкуплено' : 'Возврат авто');
+
+                const rightBox = addEl(topRow, 'div', '', 'display:flex; align-items:center; gap:8px;');
+                const stSpan = addEl(rightBox, 'span', c.status === 'completed' ? 'Выкуплено' : 'Возврат авто');
                 stSpan.className = c.status === 'completed' ? 'text-emerald-600' : 'text-rose-600';
+
+                const delBtn = addEl(rightBox, 'button', '🗑', 'padding:2px 7px; font-size:12px;');
+                delBtn.className = 'bg-rose-100';
+                delBtn.onclick = function() { deleteArchivedContract(c.id); };
 
                 addEl(item, 'div', 'Водитель: ' + (driver ? driver.full_name : '-'));
                 addEl(item, 'div', 'Период: ' + c.start_date + ' — ' + (c.end_date || 'н.в.') + ' • Выплачено: ' + formatMoney(paid), 'color:#64748b; margin-top:2px;');
