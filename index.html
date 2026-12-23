@@ -448,7 +448,7 @@
         }
 
         function connectYandexDisk() {
-            const redirectUri = encodeURIComponent(window.location.origin + window.location.pathname);
+            const redirectUri = encodeURIComponent('https:/' + '/sergeim86.github.io/Sergei-Autopark/');
             const authUrl = YANDEX_OAUTH_HOST + '/authorize?response_type=token&client_id=' + YANDEX_CLIENT_ID + '&redirect_uri=' + redirectUri;
             window.location.href = authUrl;
         }
